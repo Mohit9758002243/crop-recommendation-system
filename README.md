@@ -1,36 +1,59 @@
 # Crop Recommendation System
 
-An end-to-end Machine Learning solution that recommends optimal crops based on soil nutrient composition and environmental conditions, exposed via a **Flask REST API** with prediction confidence percentages.
+An end-to-end Machine Learning solution that recommends optimal crops across **22 crop classes** from soil nutrient composition (`N, P, K, pH`) and environmental conditions (`temperature, humidity, rainfall`), exposed via a **Flask REST API** with prediction confidence percentages.
 
-**Author:** Saurabh Shukla ([GitHub](https://github.com/Mohit9758002243))
+**Author:** Saurabh Shukla ([Portfolio](https://github.com/Mohit9758002243) · [LinkedIn](https://www.linkedin.com/in/saurabh-shukla-ab7a81137))
 
 ---
 
-## Problem Statement
+## Visual Overview & Feature Importance
 
-Selecting an unsuitable crop for local soil and climatic conditions leads to lower yield and wasted agricultural inputs. This pipeline models **22 crop classes** across **7 agronomic parameters** to deliver data-driven crop recommendations.
+![Random Forest Feature Importance](assets/feature_importance.svg)
 
-## Input Features
+---
 
-| Feature | Description |
-| :--- | :--- |
-| `N` | Nitrogen ratio in soil |
-| `P` | Phosphorus ratio in soil |
-| `K` | Potassium ratio in soil |
-| `temperature` | Ambient temperature (°C) |
-| `humidity` | Relative humidity (%) |
-| `ph` | Soil pH value |
-| `rainfall` | Rainfall (mm) |
+## End-to-End ML Pipeline Architecture
 
-## Methodology & Verified Results
+```mermaid
+flowchart LR
+    A["Soil & Climate Inputs<br/>(N, P, K, Temp, Humidity, pH, Rainfall)"] --> B["Data Cleaning & EDA<br/>(Pandas, NumPy, Seaborn)"]
+    B --> C["Stratified 5-Fold CV<br/>(LR, DT, GB, Random Forest)"]
+    C --> D["Random Forest Model<br/>(96.1% Test Accuracy)"]
+    D --> E["Joblib Serialization<br/>(crop_pipeline.joblib)"]
+    E --> F["Flask REST API<br/>(POST /predict + Confidence %)"]
+```
 
-- **Models Benchmarked**: Logistic Regression, Decision Tree, Gradient Boosting, Random Forest
-- **Validation**: Stratified 5-Fold Cross-Validation (`StratifiedKFold`)
-- **Best Model**: Random Forest — **96.1% test accuracy** across 22 crop classes
-- **Top Feature Importance Drivers**:
-  - **Rainfall**: `24.5%`
-  - **Phosphorus (`P`)**: `15.4%`
-- **Deployment**: Automated Scikit-learn preprocessing + Random Forest serialized via `Joblib` and served through a Flask REST API (`/predict`) returning both the predicted crop and confidence percentage.
+---
+
+## Model Benchmarking & Results
+
+| Model | Validation Strategy | Role / Outcome |
+| :--- | :--- | :--- |
+| Logistic Regression | Stratified 5-Fold CV | Linear baseline |
+| Decision Tree | Stratified 5-Fold CV | Single-tree baseline |
+| Gradient Boosting | Stratified 5-Fold CV | Boosted ensemble |
+| **Random Forest** | **Stratified 5-Fold CV** | **Selected Model — 96.1% Test Accuracy** |
+
+### Key Insights
+- **Rainfall (`24.5%`)** and **Phosphorus (`15.4%`)** emerged as the top two predictive drivers, aligning directly with agronomic domain knowledge.
+- The Flask API returns both the top recommended crop and the **prediction confidence percentage** (`predict_proba`).
+
+---
+
+## Repository Structure
+
+```text
+crop-recommendation-system/
+├── assets/
+│   └── feature_importance.svg
+├── notebooks/
+│   └── Crop_Recommendation_System.ipynb   # Full EDA, CV benchmarking & plots
+├── src/
+│   └── train_pipeline.py                  # Reproducible training & Joblib export
+├── app.py                                 # Flask REST API (/health, /predict)
+├── requirements.txt
+└── README.md
+```
 
 ---
 
@@ -41,10 +64,11 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Train & benchmark models (pass --data path/to/Crop_recommendation.csv, or omit to run with synthetic demo data)
-python src/train_pipeline.py
+# Open Jupyter Notebook
+jupyter notebook notebooks/Crop_Recommendation_System.ipynb
 
-# Start Flask inference API
+# Or train via CLI (pass --data path/to/Crop_recommendation.csv, or omit for synthetic demo)
+python src/train_pipeline.py
 python app.py
 ```
 
